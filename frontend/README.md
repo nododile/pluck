@@ -68,6 +68,8 @@ src/
 
 ## Deploying
 
+Deployed at [pluck-enn.pages.dev](https://pluck-enn.pages.dev/).
+
 Static export works with Cloudflare Pages:
 
 ```bash
