@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+// Required by `output: "export"`: generate this once at build time.
+export const dynamic = "force-static";
+
 export const size = { width: 256, height: 256 };
 export const contentType = "image/png";
 

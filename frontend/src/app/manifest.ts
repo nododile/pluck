@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 
+// Required by `output: "export"`: emit the manifest once at build time.
+export const dynamic = "force-static";
+
 /**
  * PWA manifest.
  *
