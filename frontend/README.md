@@ -8,16 +8,18 @@ Deployed at [pluck-enn.pages.dev](https://pluck-enn.pages.dev/) via Cloudflare P
 
 `next.config.mjs` sets `output: "export"`, so `npm run build` emits a fully static `out/` directory. Nothing here needs a server.
 
-[`.github/workflows/deploy-frontend.yml`](../.github/workflows/deploy-frontend.yml) builds and publishes that directory to Pages on every push to `main`. It needs two repository secrets:
+Cloudflare Pages builds from `main` on push. The project's build configuration must be:
 
-| Secret | Where to get it |
+| Setting | Value |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens, template "Edit Cloudflare Workers" |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard URL, or Workers & Pages → Account details |
+| Root directory | `frontend` |
+| Build command | `npm install && npm run build` |
+| Build output directory | `out` |
+| Environment variable | `NEXT_PUBLIC_API_URL=https://pluck-backend.onrender.com` |
 
-`NEXT_PUBLIC_API_URL` is inlined at build time, so the workflow sets it explicitly (defaults to `https://pluck-backend.onrender.com`). Override it with a `NEXT_PUBLIC_API_URL` repository variable if the backend moves.
+That environment variable is not optional. `NEXT_PUBLIC_*` values are inlined into the bundle at build time, so a build without it ships a site that talks to `http://localhost:8000` and fails for every visitor.
 
-If you'd rather let the Pages dashboard build instead of CI, set the project's build config to root directory `frontend`, build command `npm run build`, output directory `out`, and add `NEXT_PUBLIC_API_URL` as a build environment variable. Use one path or the other, not both.
+Do not use `@cloudflare/next-on-pages` here. It builds the app for the Workers runtime and is incompatible with `output: "export"`; this app has no server-side code and needs nothing beyond static file hosting.
 
 ## Running locally
 
