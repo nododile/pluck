@@ -3,7 +3,7 @@
 import { formatDuration } from "@/lib/format-utils";
 import type { ExtractResponse } from "@/types";
 
-import { IconCheck, IconLoader, IconPlay, IconX } from "./icons";
+import { IconCheck, IconClose, IconLoader, IconPlay } from "./icons";
 
 interface Props {
   status: "idle" | "working" | "done" | "error" | "wrong-site";
@@ -74,7 +74,7 @@ function ErrorCard({ message }: { message: string }) {
         className="flex-shrink-0 mt-0.5"
         style={{ color: "rgba(220, 38, 38, 0.9)" }}
       >
-        <IconX width={18} height={18} />
+        <IconClose width={18} height={18} />
       </div>
       <p className="text-sm leading-relaxed" style={{ color: "var(--ink-primary)" }}>
         {message}
