@@ -16,31 +16,29 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Pluck — Paste a link. Get the file. Done.",
+  title: "Pluck · Paste a TikTok link. Get the file. Done.",
   description:
-    "A clean, fast, ad-free downloader for TikTok, YouTube, Instagram, Facebook, and X. No sign-up. No watermarks. Just the download.",
+    "A clean, fast, ad-free TikTok downloader. Paste a link and the download starts on its own. No sign-up. No watermarks.",
   keywords: [
     "tiktok video downloader",
-    "youtube downloader",
-    "instagram video downloader",
-    "facebook video downloader",
-    "twitter video downloader",
+    "download tiktok video",
+    "tiktok no watermark",
     "no ads",
     "free downloader",
   ],
   authors: [{ name: "Pluck" }],
   openGraph: {
-    title: "Pluck — Paste a link. Get the file. Done.",
+    title: "Pluck · Paste a TikTok link. Get the file. Done.",
     description:
-      "Clean, ad-free downloader for short-form video. No sign-up, no watermarks.",
+      "Clean, ad-free TikTok downloader. No sign-up, no watermarks.",
     type: "website",
     url: "/",
     siteName: "Pluck",
   },
   twitter: {
     card: "summary",
-    title: "Pluck — Paste a link. Get the file. Done.",
-    description: "Clean, ad-free downloader for short-form video.",
+    title: "Pluck · Paste a TikTok link. Get the file. Done.",
+    description: "Clean, ad-free TikTok downloader.",
   },
   robots: { index: true, follow: true },
 };

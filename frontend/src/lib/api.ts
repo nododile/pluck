@@ -19,7 +19,7 @@ export class ExtractError extends Error {
  * Extract metadata for a media URL.
  *
  * Throws ExtractError on failure. The caller should display
- * `error.userMessage` directly — it's already user-facing.
+ * `error.userMessage` directly; it's already user-facing.
  */
 export async function extractMetadata(
   url: string,
@@ -50,7 +50,7 @@ export async function extractMetadata(
   if (response.status === 429) {
     throw new ExtractError(
       "rate_limited",
-      "You're going a bit fast — give it a minute and try again.",
+      "You're going a bit fast. Give it a minute and try again.",
     );
   }
 
@@ -90,10 +90,6 @@ export function buildDownloadUrl(
 
 export interface PlatformStats {
   tiktok: number;
-  youtube: number;
-  instagram: number;
-  facebook: number;
-  x: number;
 }
 
 export async function fetchStats(signal?: AbortSignal): Promise<PlatformStats> {

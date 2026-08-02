@@ -56,7 +56,7 @@ input[type="text"]::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
-/* Focus rings — keyboard only, never mouse */
+/* Focus rings: keyboard only, never mouse */
 :focus { outline: none; }
 :focus-visible {
   outline: 2px solid var(--ink-primary);
@@ -64,7 +64,7 @@ input[type="text"]::-webkit-search-decoration {
   border-radius: 4px;
 }
 
-/* Disable focus ring on the input row's children — the row itself styles the focus */
+/* Disable focus ring on the input row's children; the row itself styles the focus */
 .input-row:focus-within {
   border-color: var(--border-strong);
 }

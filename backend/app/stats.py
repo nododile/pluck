@@ -1,8 +1,8 @@
 """
-Per-platform download counters.
+Download counters.
 
 Counts every successful /proxy invocation, grouped by platform. Persists to
-a small JSON file so counts survive restarts. No URLs, IPs, or timestamps —
+a small JSON file so counts survive restarts. No URLs, IPs, or timestamps,
 just totals.
 """
 import json
@@ -14,7 +14,7 @@ _FILE = Path(__file__).resolve().parent.parent / "downloads_stats.json"
 _LOCK = threading.Lock()
 _COUNTS: Counter[str] = Counter()
 
-PLATFORMS = ("tiktok", "youtube", "instagram", "facebook", "x")
+PLATFORMS = ("tiktok",)
 
 
 def _load() -> None:
@@ -37,8 +37,6 @@ def _save() -> None:
 
 
 def increment(platform: str) -> None:
-    if platform == "twitter":
-        platform = "x"
     if platform not in PLATFORMS:
         return
     with _LOCK:

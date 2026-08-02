@@ -2,13 +2,15 @@
 yt-dlp wrapper that normalizes its raw output into our schema.
 
 Design notes:
-    - We always pass `skip_download=True` — we never download anything
+    - TikTok only. Anything else is rejected up front with a clear
+      message rather than handed to yt-dlp.
+
+    - We always pass `skip_download=True`; we never download anything
       server-side. We only extract metadata + direct CDN URLs and hand
       them back to the browser.
 
     - We classify each format's CORS-friendliness on a best-effort basis.
-      Platforms that hand out short-lived signed URLs tied to the
-      requesting IP (YouTube's googlevideo.com, in particular) won't work
+      URLs that TikTok signs against the requesting IP won't work
       directly from the browser, so we mark those as needing a proxy.
 
     - Errors from yt-dlp are mapped to a small set of user-facing
@@ -31,22 +33,12 @@ from app.schemas import DownloadOption, ExtractResponse, Platform
 # Platform detection
 # ---------------------------------------------------------------------------
 
-_PLATFORM_HOSTS: dict[str, Platform] = {
-    "tiktok.com": "tiktok",
-    "vm.tiktok.com": "tiktok",
-    "vt.tiktok.com": "tiktok",
-    "youtube.com": "youtube",
-    "youtu.be": "youtube",
-    "m.youtube.com": "youtube",
-    "instagram.com": "instagram",
-    "www.instagram.com": "instagram",
-    "facebook.com": "facebook",
-    "www.facebook.com": "facebook",
-    "fb.watch": "facebook",
-    "twitter.com": "x",
-    "www.twitter.com": "x",
-    "x.com": "x",
-    "www.x.com": "x",
+# Every host we accept. TikTok only for now.
+_TIKTOK_HOSTS = {
+    "tiktok.com",
+    "vm.tiktok.com",
+    "vt.tiktok.com",
+    "m.tiktok.com",
 }
 
 
@@ -58,15 +50,18 @@ def detect_platform(url: str) -> Platform:
     host = host.lower()
     if host.startswith("www."):
         host = host[4:]
-    return _PLATFORM_HOSTS.get(host, _PLATFORM_HOSTS.get(f"www.{host}", "unknown"))
+    return "tiktok" if host in _TIKTOK_HOSTS else "unknown"
+
+
+UNSUPPORTED_MESSAGE = (
+    "Pluck only handles TikTok links for now. Paste a public link from tiktok.com."
+)
 
 
 # Hosts where direct browser download generally works (URLs not IP-bound, CORS permissive enough).
 _DIRECT_OK_HOST_PATTERNS = (
     re.compile(r"\.tiktokcdn(-[a-z]+)?\.com$"),
     re.compile(r"\.tiktokv\.com$"),
-    re.compile(r"\.twimg\.com$"),
-    re.compile(r"video\.twimg\.com$"),
 )
 
 
@@ -85,16 +80,7 @@ def _format_needs_proxy(format_url: str) -> bool:
         if pat.search(host):
             return False
 
-    # YouTube/Google's video CDN signs URLs against the requesting IP.
-    if host.endswith(".googlevideo.com"):
-        return True
-
-    # Meta CDN URLs are signed and short-lived but sometimes browser-friendly.
-    # Default to proxying to be safe.
-    if "fbcdn.net" in host or "cdninstagram.com" in host:
-        return True
-
-    # Unknown host — default to proxying for safety.
+    # Unknown host, so default to proxying for safety.
     return True
 
 
@@ -123,13 +109,10 @@ def _map_ytdlp_error(exc: Exception) -> ExtractionError:
     if "not available" in text or "unavailable" in text or "removed" in text:
         return ExtractionError(
             "unavailable",
-            "This media is unavailable — it may have been removed or geo-blocked.",
+            "This video is unavailable. It may have been removed or geo-blocked.",
         )
     if "unsupported url" in text or "no video" in text:
-        return ExtractionError(
-            "unsupported",
-            "We can't pluck that one yet. Make sure it's a public TikTok, YouTube, Instagram, Facebook or X link.",
-        )
+        return ExtractionError("unsupported", UNSUPPORTED_MESSAGE)
     return ExtractionError(
         "extraction_failed",
         "Something went wrong reading that link. Try again in a moment.",
@@ -160,8 +143,8 @@ _YDL_OPTS: dict[str, Any] = {
 _FORMAT_HEADERS: dict[str, dict[str, str]] = {}
 _FORMAT_HEADERS_MAX = 2000
 
-# When a platform serves video and audio as separate streams (YouTube, post-2020),
-# we record the audio stream that should be muxed with the video URL.
+# When TikTok serves video and audio as separate streams, we record the
+# audio stream that should be muxed with the video URL.
 # Lookup by video URL: returns the audio URL (or None for progressive formats).
 _MUX_AUDIO: dict[str, str] = {}
 
@@ -262,10 +245,10 @@ def _select_best_options(info: dict[str, Any]) -> list[DownloadOption]:
 
     Strategy:
     - If any progressive format (video+audio combined) exists, pick the highest
-      H.264/MP4 one (universal compatibility).
-    - Otherwise (typical for YouTube ≥ 480p), pick the best H.264 video-only +
-      best AAC audio-only and register them as a mux pair. The proxy will mux
-      them with ffmpeg and stream the resulting MP4.
+      H.264/MP4 one (universal compatibility). This is the normal TikTok case.
+    - Otherwise, pick the best H.264 video-only + best AAC audio-only and
+      register them as a mux pair. The proxy will mux them with ffmpeg and
+      stream the resulting MP4.
     """
     raw_formats: list[dict[str, Any]] = info.get("formats") or []
 
@@ -282,14 +265,14 @@ def _select_best_options(info: dict[str, Any]) -> list[DownloadOption]:
 
     # Pick the highest-quality video stream we can actually deliver as MP4.
     # Tiers (highest first):
-    #   1. Progressive H.264 (already MP4 with audio — no muxing)
+    #   1. Progressive H.264 (already MP4 with audio, so no muxing)
     #   2. H.264 video-only paired with AAC audio (muxes cleanly)
     #   3. Other (VP9/AV1) video-only paired with AAC audio (still muxes to MP4)
     # Within each tier, prefer highest height, then fps.
     def video_score(f: dict[str, Any]) -> tuple[int, int, int, int]:
         # H.264 first (universal MP4 playback). Within H.264, prefer highest
-        # height + fps. This caps YouTube at ~1080p (its highest H.264 stream)
-        # rather than chasing 4K VP9/AV1 — much smaller file, plays everywhere.
+        # height + fps rather than chasing exotic codecs: smaller file, plays
+        # everywhere.
         is_h264 = 1 if (f.get("vcodec") or "").startswith("avc1") else 0
         h = f.get("height") or 0
         fps = int(f.get("fps") or 0)
@@ -304,9 +287,9 @@ def _select_best_options(info: dict[str, Any]) -> list[DownloadOption]:
         opt = _format_to_option(best_video)
         return [opt] if opt else []
 
-    # Need to mux. Find best audio-only — prefer AAC for clean MP4 mux.
+    # Need to mux. Find best audio-only, preferring AAC for a clean MP4 mux.
     if not audio_only:
-        # No separate audio track available — fall back to video-only (silent).
+        # No separate audio track available, so fall back to video-only (silent).
         opt = _format_to_option(best_video)
         return [opt] if opt else []
 
@@ -366,12 +349,17 @@ async def extract(url: str) -> ExtractResponse:
     """
     Extract metadata for `url`. Runs yt-dlp in a worker thread so it
     doesn't block the event loop.
+
+    Non-TikTok links are rejected before yt-dlp ever sees them.
     """
+    if detect_platform(url) != "tiktok":
+        raise ExtractionError("unsupported", UNSUPPORTED_MESSAGE)
+
     try:
         info = await asyncio.to_thread(_run_extract, url)
     except (DownloadError, ExtractorError) as exc:
         raise _map_ytdlp_error(exc) from exc
-    except Exception as exc:  # noqa: BLE001 — last-resort safety net
+    except Exception as exc:  # noqa: BLE001 (last-resort safety net)
         raise _map_ytdlp_error(exc) from exc
 
     if info is None:

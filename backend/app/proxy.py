@@ -1,10 +1,10 @@
 """
 Streaming proxy.
 
-For YouTube and a few other platforms, the CDN URLs are signed against
-the requesting IP, so the user's browser can't fetch them directly. In
-those cases we stream the bytes through our server — without ever
-writing them to disk. The bytes flow source -> our process -> user.
+Some TikTok CDN URLs are signed against the requesting IP or blocked by
+CORS, so the user's browser can't fetch them directly. In those cases we
+stream the bytes through our server, without ever writing them to disk.
+The bytes flow source -> our process -> user.
 
 Bandwidth cost notes:
     - This is the only path that costs us egress.
@@ -15,7 +15,7 @@ Bandwidth cost notes:
 Security:
     - We refuse to proxy arbitrary URLs. The caller must pass a
       short-lived signed token issued by the /extract endpoint.
-      (TODO: implement signed tokens — for MVP we just allowlist hosts.)
+      (TODO: implement signed tokens. For MVP we just allowlist hosts.)
 """
 from __future__ import annotations
 
@@ -37,15 +37,14 @@ _FFMPEG_BIN = shutil.which("ffmpeg")
 
 # Hosts we'll proxy. Anything else gets a 400.
 _PROXYABLE_HOST_SUFFIXES = (
-    ".googlevideo.com",
-    ".fbcdn.net",
-    ".cdninstagram.com",
     ".tiktokcdn.com",
+    ".tiktokcdn-us.com",
+    ".tiktokcdn-eu.com",
     ".tiktokv.com",
     ".tiktok.com",
     ".muscdn.com",
     ".byteoversea.com",
-    ".twimg.com",
+    ".ibyteimg.com",
 )
 
 
@@ -65,7 +64,7 @@ def _format_headers_for_ffmpeg(headers: dict[str, str]) -> str:
 async def _stream_muxed(video_url: str, audio_url: str, filename: str) -> StreamingResponse:
     """
     Mux a video-only stream and an audio-only stream into a single MP4 on the
-    fly using ffmpeg, and stream the result to the client. No re-encoding —
+    fly using ffmpeg, and stream the result to the client. No re-encoding,
     just stream copy + container remux. Uses fragmented MP4 so output can flow
     without seeking (no need to rewrite the moov atom at the end).
     """

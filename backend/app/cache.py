@@ -8,7 +8,7 @@ Why we have it:
     near-instant hits and avoids hammering platform APIs.
 
 This is intentionally process-local. If you scale to multiple workers
-later, replace this with Redis — same interface, swap the backend.
+later, replace this with Redis: same interface, swap the backend.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class TTLCache:
                 return None
             expires_at, value = entry
             if time.time() > expires_at:
-                # Expired — drop it lazily.
+                # Expired, so drop it lazily.
                 self._store.pop(key, None)
                 return None
             # Mark as recently used.

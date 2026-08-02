@@ -1,6 +1,6 @@
 # Pluck Backend
 
-FastAPI service that wraps `yt-dlp`. Stateless. No database. In-memory cache + per-IP rate limiting.
+FastAPI service that wraps `yt-dlp`. TikTok links only. Stateless. No database. In-memory cache + per-IP rate limiting.
 
 ## Running locally
 
@@ -22,6 +22,8 @@ Request:
 ```json
 { "url": "https://www.tiktok.com/@user/video/123" }
 ```
+
+Non-TikTok URLs get a `422` with `{"error": "unsupported", "detail": "..."}` before yt-dlp is ever invoked.
 
 Response:
 ```json
@@ -50,7 +52,7 @@ The frontend uses `needs_proxy` to decide whether to use the URL as a direct `<a
 
 ### `GET /proxy?url=...&filename=...`
 
-Streams the upstream URL to the client without storing anything. Only allowed for known platform CDN hosts. Forwards `Range` headers so pause/resume works.
+Streams the upstream URL to the client without storing anything. Only allowed for known TikTok CDN hosts. Forwards `Range` headers so pause/resume works.
 
 ### `GET /health`
 
@@ -69,7 +71,7 @@ All via environment variables (see `.env.example`):
 
 ## Updating yt-dlp
 
-Platforms break extractors regularly. `yt-dlp` ships fixes within days. To update:
+TikTok breaks extractors regularly. `yt-dlp` ships fixes within days. To update:
 
 ```bash
 pip install --upgrade yt-dlp

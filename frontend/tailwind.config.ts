@@ -36,7 +36,7 @@ const config: Config = {
           secondaryDark: "#94A3B8",
           tertiaryDark: "#64748B",
         },
-        // Accent — reserved for primary CTAs (Download button).
+        // Accent: reserved for primary CTAs (Download button).
         accent: {
           DEFAULT: "#2563EB",
           dark: "#3B82F6",

@@ -37,14 +37,14 @@ src/
 ├── components/
 │   ├── Header.tsx
 │   ├── Hero.tsx
-│   ├── DownloadCard.tsx # The interactive crown jewel — input, paste, fetch
+│   ├── DownloadCard.tsx # The interactive crown jewel: input, paste, auto-download
 │   ├── PreviewResult.tsx
 │   ├── PlatformPills.tsx
 │   ├── Footer.tsx
 │   └── icons.tsx        # Inline SVG icons (no library bloat)
 ├── lib/
 │   ├── api.ts           # Backend client
-│   ├── url-detection.ts # Platform regex matching
+│   ├── url-detection.ts # TikTok URL matching
 │   ├── clipboard.ts     # Clipboard API wrapper
 │   └── format-utils.ts  # bytes/duration/filename helpers
 └── types/
@@ -60,11 +60,11 @@ src/
 
 ## Notable UX touches
 
-1. **Optimistic prefetch** (DownloadCard.tsx) — debounce 250ms after a recognized URL appears in the input, fire `/extract` automatically. By the time the user clicks Download, the result is already there.
-2. **PWA share target** (manifest.ts + DownloadCard.tsx useEffect) — install on Android, appears in TikTok's Share menu, taps land at `/?url=...` and auto-extract.
-3. **Clipboard auto-detect** — only show the Paste button if `navigator.clipboard.readText` is supported. Fall back gracefully on iOS Safari etc.
-4. **Direct CDN handoff** — when `needs_proxy` is false, the Download button is just `<a href={cdnUrl} download>`. Bytes never touch our backend.
-5. **AbortController** — typing fast cancels the previous fetch before starting a new one.
+1. **Auto-download** (DownloadCard.tsx): 200ms after a TikTok link appears in the input we call `/extract` and hand the file straight to the browser. No second click. The button only exists for pasting into an empty field or saving again.
+2. **PWA share target** (manifest.ts + DownloadCard.tsx useEffect): install on Android, appears in TikTok's Share menu, taps land at `/?url=...` and download immediately.
+3. **Clipboard auto-detect**: only show the Paste button if `navigator.clipboard.readText` is supported. Falls back gracefully on iOS Safari etc.
+4. **Direct CDN handoff**: when `needs_proxy` is false, the download is a plain `<a href={cdnUrl} download>`. Bytes never touch our backend.
+5. **AbortController**: typing fast cancels the previous fetch before starting a new one, and the same link never downloads twice in a row.
 
 ## Deploying
 
@@ -78,4 +78,4 @@ npm run build
 # Then deploy the `out/` directory to Cloudflare Pages.
 ```
 
-For now, just `npm run dev` — the priority is getting it on GitHub.
+For now, just `npm run dev`. The priority is getting it on GitHub.

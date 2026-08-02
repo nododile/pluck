@@ -1,30 +1,32 @@
 "use client";
 
 import { formatDuration } from "@/lib/format-utils";
-import type { ExtractResponse, Platform } from "@/types";
+import type { ExtractResponse } from "@/types";
 
 import { IconCheck, IconLoader, IconPlay, IconX } from "./icons";
 
 interface Props {
-  status: "fetching" | "ready" | "error" | "idle";
+  status: "idle" | "working" | "done" | "error" | "wrong-site";
   result: ExtractResponse | null;
   error: string | null;
-  platform: Platform;
-  downloaded: boolean;
   filename: string | null;
 }
 
-export function PreviewResult({ status, result, error, downloaded, filename }: Props) {
-  if (status === "fetching") {
+export function PreviewResult({ status, result, error, filename }: Props) {
+  if (status === "working") {
     return <SkeletonCard />;
+  }
+
+  if (status === "wrong-site") {
+    return <ErrorCard message="Pluck only handles TikTok links for now. Paste a link from tiktok.com." />;
   }
 
   if (status === "error") {
     return <ErrorCard message={error ?? "Something went wrong."} />;
   }
 
-  if (status === "ready" && result) {
-    return <ResultCard result={result} downloaded={downloaded} filename={filename} />;
+  if (status === "done" && result) {
+    return <ResultCard result={result} filename={filename} />;
   }
 
   return null;
@@ -82,16 +84,14 @@ function ErrorCard({ message }: { message: string }) {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Success — preview + download confirmation                               */
+/* Success: preview + download confirmation                                */
 /* ---------------------------------------------------------------------- */
 
 function ResultCard({
   result,
-  downloaded,
   filename,
 }: {
   result: ExtractResponse;
-  downloaded: boolean;
   filename: string | null;
 }) {
   const duration = formatDuration(result.duration);
@@ -118,21 +118,21 @@ function ResultCard({
         </div>
       </div>
 
-      {downloaded && filename ? (
-        <div
-          className="mt-4 rounded-md px-3 py-2.5 flex items-start gap-2.5"
-          style={{
-            background: "rgba(22, 163, 74, 0.06)",
-            border: "1px solid rgba(22, 163, 74, 0.18)",
-          }}
-        >
-          <div className="flex-shrink-0 mt-0.5" style={{ color: "rgba(22, 163, 74, 0.95)" }}>
-            <IconCheck width={16} height={16} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium" style={{ color: "var(--ink-primary)" }}>
-              Saved to your Downloads folder
-            </p>
+      <div
+        className="mt-4 rounded-md px-3 py-2.5 flex items-start gap-2.5"
+        style={{
+          background: "rgba(22, 163, 74, 0.06)",
+          border: "1px solid rgba(22, 163, 74, 0.18)",
+        }}
+      >
+        <div className="flex-shrink-0 mt-0.5" style={{ color: "rgba(22, 163, 74, 0.95)" }}>
+          <IconCheck width={16} height={16} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-medium" style={{ color: "var(--ink-primary)" }}>
+            Saved to your Downloads folder
+          </p>
+          {filename && (
             <p
               className="text-[12px] mt-0.5 truncate"
               style={{ color: "var(--ink-secondary)" }}
@@ -140,17 +140,13 @@ function ResultCard({
             >
               {filename}
             </p>
-          </div>
+          )}
         </div>
-      ) : (
-        <p
-          className="text-[12px] mt-4 flex items-center gap-1.5"
-          style={{ color: "var(--ink-tertiary)" }}
-        >
-          <IconCheck width={12} height={12} />
-          <span>Ready — click Download to save the highest-quality version.</span>
-        </p>
-      )}
+      </div>
+
+      <p className="text-[12px] mt-2.5" style={{ color: "var(--ink-tertiary)" }}>
+        Nothing in your Downloads? Hit Save again above.
+      </p>
     </div>
   );
 }

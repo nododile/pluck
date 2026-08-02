@@ -11,7 +11,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field, HttpUrl
 
 
-Platform = Literal["tiktok", "youtube", "instagram", "facebook", "x", "twitter", "unknown"]
+Platform = Literal["tiktok", "unknown"]
 MediaKind = Literal["video", "audio", "image"]
 
 

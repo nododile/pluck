@@ -1,8 +1,10 @@
 """
-Pluck API — main FastAPI app.
+Pluck API: main FastAPI app.
+
+TikTok links only. Anything else is rejected by app.extractors.extract.
 
 Endpoints:
-    POST /extract       Extract metadata + direct URLs for a media link.
+    POST /extract       Extract metadata + direct URLs for a TikTok link.
     GET  /proxy         Stream a URL through us (used only when CORS blocks direct download).
     GET  /health        Liveness probe for monitoring.
     GET  /              Tiny landing JSON.
@@ -63,7 +65,7 @@ metadata_cache = TTLCache(max_size=CACHE_MAX_SIZE, ttl_seconds=CACHE_TTL_SECONDS
 app = FastAPI(
     title="Pluck API",
     version="0.1.0",
-    description="Stateless metadata extractor for short-form video downloads.",
+    description="Stateless metadata extractor for TikTok video downloads.",
 )
 
 app.state.limiter = limiter
@@ -122,10 +124,10 @@ async def proxy_endpoint(
     request: Request,
     url: str = Query(..., description="Direct CDN URL to stream."),
     filename: str = Query("download.mp4", description="Suggested filename for the browser."),
-    platform: str = Query("", description="Source platform — used for download counters."),
+    platform: str = Query("", description="Source platform, used for download counters."),
 ):
     """
-    Stream `url` to the client. Only allowed for known platform CDN hosts.
+    Stream `url` to the client. Only allowed for known TikTok CDN hosts.
     Used when direct browser download is blocked by CORS or IP-bound URLs.
     """
     if not url.startswith(("http://", "https://")):
@@ -138,5 +140,5 @@ async def proxy_endpoint(
 
 @app.get("/stats")
 async def stats_endpoint() -> dict[str, int]:
-    """Per-platform download counts. Cheap; safe to poll."""
+    """Download counts. Cheap; safe to poll."""
     return stats.snapshot()

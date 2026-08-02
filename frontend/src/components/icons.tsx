@@ -2,7 +2,7 @@
  * Tiny inline SVG icon set.
  *
  * We avoid pulling in a whole icon library (lucide-react, react-icons, etc.)
- * for what amounts to ~10 icons — it would add dozens of KB to the bundle
+ * for what amounts to ~10 icons; it would add dozens of KB to the bundle
  * for a single-page app. Each icon is a stateless component that inherits
  * stroke from currentColor.
  */
@@ -100,57 +100,13 @@ export function IconLoader(props: IconProps) {
   );
 }
 
-// Brand glyphs — minimal, recognizable, no gradients.
-// Drawn as simple monochrome marks since they appear at 14-16px.
+// Brand glyph: minimal, recognizable, no gradients.
+// Drawn as a simple monochrome mark since it appears at 14-16px.
 
 export function IconTikTok(props: IconProps) {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...props}>
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.59a8.16 8.16 0 0 0 4.77 1.52V6.7c-.62 0-1.27-.06-1.84-.01z" />
-    </svg>
-  );
-}
-
-export function IconYouTube(props: IconProps) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.4 3.5 12 3.5 12 3.5s-7.4 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c2 .6 9.4.6 9.4.6s7.4 0 9.4-.6a3 3 0 0 0 2.1-2.1c.4-1.9.5-3.8.5-5.8a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
-    </svg>
-  );
-}
-
-export function IconInstagram(props: IconProps) {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-      <path d="M16 11.37a4 4 0 1 1-7.91 1.18A4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-    </svg>
-  );
-}
-
-export function IconFacebook(props: IconProps) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M22 12a10 10 0 1 0-11.56 9.88V14.9H7.9V12h2.54V9.8c0-2.5 1.5-3.9 3.78-3.9 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.9h-2.33v6.98A10 10 0 0 0 22 12z" />
-    </svg>
-  );
-}
-
-export function IconTwitterX(props: IconProps) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }

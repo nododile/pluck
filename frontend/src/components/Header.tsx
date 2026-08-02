@@ -28,7 +28,7 @@ export function Header() {
           href="#supported"
           className="hover:opacity-70 transition-opacity hidden sm:inline"
         >
-          Supported sites
+          TikTok only
         </a>
       </nav>
     </header>

@@ -6,7 +6,7 @@
  *   - User permission (granted or prompted on first use)
  *   - Some browsers (Safari) require a recent user gesture
  *
- * Returns null on any failure — caller falls back to manual paste.
+ * Returns null on any failure, so the caller falls back to manual paste.
  */
 export async function readClipboard(): Promise<string | null> {
   if (typeof navigator === "undefined") return null;

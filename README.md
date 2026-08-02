@@ -1,10 +1,10 @@
 # Pluck
 
-- **TRY IT NOW**: [Pluck It](https://pluck-enn.pages.dev)
+> /plʌk/ · verb. To take quickly and cleanly. Also us.
 
-> /plʌk/ — verb. To take quickly and cleanly. Also us.
+A clean, fast, ad-free TikTok downloader. Paste a link and the download starts on its own. No sign-up, no watermarks, no clutter.
 
-A clean, fast, ad-free downloader for TikTok, YouTube, Instagram, Facebook, and X. No sign-up, no watermarks, no clutter.
+TikTok only for now. Other platforms are rejected with a clear message.
 
 ## Architecture
 
@@ -19,7 +19,7 @@ A clean, fast, ad-free downloader for TikTok, YouTube, Instagram, Facebook, and 
                   (no bytes flow through our server in the common case)
 ```
 
-The backend only extracts metadata + direct CDN URLs. Where possible, the browser downloads straight from the source platform — we never touch the bytes. Falls back to a streaming proxy only when CORS blocks the direct route.
+The backend only extracts metadata + direct CDN URLs. Where possible, the browser downloads straight from TikTok's CDN and we never touch the bytes. Falls back to a streaming proxy only when CORS blocks the direct route.
 
 ## Project structure
 
@@ -31,9 +31,9 @@ pluck/
 
 ## Quick start (local development)
 
-You'll need **two terminals** — one for the backend, one for the frontend.
+You'll need **two terminals**: one for the backend, one for the frontend.
 
-### Terminal 1 — Backend
+### Terminal 1: Backend
 
 ```bash
 cd backend
@@ -46,7 +46,7 @@ uvicorn app.main:app --reload --port 8000
 
 Backend will be running at http://localhost:8000. API docs at http://localhost:8000/docs.
 
-### Terminal 2 — Frontend
+### Terminal 2: Frontend
 
 ```bash
 cd frontend
@@ -73,9 +73,9 @@ Frontend will be running at http://localhost:3000.
 
 ## Design principles
 
-1. **Clarity first, personality second.** "Download" on the button  "Pluck" everywhere else.
-2. **Optimistic everything.** Metadata fetches the moment a valid URL appears, not when a button is clicked.
-3. **Zero bytes through us when avoidable.** Browser downloads directly from platform CDNs.
+1. **Clarity first, personality second.** "Download" on the button, "Pluck" everywhere else.
+2. **No second step.** The moment a TikTok link lands in the input we extract it and start the file download. The button is only a fallback.
+3. **Zero bytes through us when avoidable.** Browser downloads directly from TikTok's CDN.
 4. **No state, no accounts, no logs.** Stateless backend, per-IP rate limiting only.
 
 ## License

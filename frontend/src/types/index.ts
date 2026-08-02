@@ -1,14 +1,7 @@
 // Shape of API responses from the backend.
 // Keep in sync with backend/app/schemas.py.
 
-export type Platform =
-  | "tiktok"
-  | "youtube"
-  | "instagram"
-  | "facebook"
-  | "x"
-  | "twitter"
-  | "unknown";
+export type Platform = "tiktok" | "unknown";
 
 export type MediaKind = "video" | "audio" | "image";
 
